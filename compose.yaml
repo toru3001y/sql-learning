@@ -1,0 +1,26 @@
+name: sql-learning
+
+services:
+  db:
+    image: postgres:18
+    ports:
+      # Windows 側の既存 PostgreSQL（5432 など）や、15432 を使う他の Docker プロジェクトと
+      # 衝突しないよう 25432 を使い、公開先をこの PC の中（127.0.0.1）に限定する
+      - "127.0.0.1:25432:5432"
+    environment:
+      # パスワードは環境変数に直接書かず、secrets のファイルから読み込ませる
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    volumes:
+      # PostgreSQL 18 以降のイメージは VOLUME が /var/lib/postgresql
+      - pgdata:/var/lib/postgresql
+      # 教材の SQL（schema / seed / reset）を読み取り専用で見せる
+      - ./sql:/sql:ro
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+
+volumes:
+  pgdata:
